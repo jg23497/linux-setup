@@ -16,23 +16,23 @@ if [[ ! -d $DOWNLOADS_DIR ]]; then
 fi
 
 archive=""
-archive_mtime=-1
+archive_version=-1
 
 while IFS= read -r -d '' candidate; do
-    candidate_mtime="$(stat -c '%Y' -- "$candidate")"
-    if ((candidate_mtime > archive_mtime)); then
+    candidate_name="$(basename -- "$candidate")"
+    if [[ $candidate_name =~ ^pianoteq_setup_v([0-9]+)\.tar\.xz$ ]] && ((10#${BASH_REMATCH[1]} > archive_version)); then
         archive="$candidate"
-        archive_mtime="$candidate_mtime"
+        archive_version=$((10#${BASH_REMATCH[1]}))
     fi
-done < <(find "$DOWNLOADS_DIR" -type f -iname '*pianoteq*.7z' -print0)
+done < <(find "$DOWNLOADS_DIR" -type f -iname 'pianoteq_setup_v*.tar.xz' -print0)
 
 if [[ -z $archive ]]; then
-    log "WARNING: No Pianoteq .7z archive found under $DOWNLOADS_DIR; skipping Pianoteq installation"
+    log "WARNING: No Pianoteq setup tar.xz archive found under $DOWNLOADS_DIR; skipping Pianoteq installation"
     exit 0
 fi
 
-if ! command -v 7z >/dev/null 2>&1; then
-    log_error "7z is required; run install-cli-tools.sh first"
+if ! command -v tar >/dev/null 2>&1; then
+    log_error "tar is required; run install-cli-tools.sh first"
     exit 1
 fi
 
@@ -45,7 +45,7 @@ else
     mkdir -p -- "$INSTALL_DIR"
 
     log "Extracting $(basename -- "$archive")"
-    7z x -y -o"$INSTALL_DIR" -- "$archive" >/dev/null
+    tar -xJf "$archive" -C "$INSTALL_DIR" --strip-components=2 --wildcards '*/x86-64bit/*'
     printf '%s\n' "$archive_checksum" >"$checksum_file"
 
     log "Installed Pianoteq files to $INSTALL_DIR"
