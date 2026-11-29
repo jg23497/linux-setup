@@ -54,6 +54,7 @@ readonly STEPS=(
     "install-cli-tools.sh"
     "install-development-tools.sh"
     "install-codex.sh"
+    "install-claude-code.sh"
     "install-google-chrome.sh"
     "install-zed.sh"
     "install-audacity.sh"
